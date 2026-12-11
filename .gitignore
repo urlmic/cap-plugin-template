@@ -1,3 +1,10 @@
-# OS-generated clutter only. Add project-specific exclusions deliberately.
+# Local and generated files
 .DS_Store
 Thumbs.db
+node_modules/
+dist/
+coverage/
+*.tgz
+.env
+.env.*
+!.env.example

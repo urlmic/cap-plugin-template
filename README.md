@@ -1,49 +1,56 @@
-# Repository template
+# CAP plugin template
 
-A minimal, technology-neutral starting point for repositories maintained by people and agents. It defines where project knowledge lives and how contributors discover local rules. It does not impose a language, runtime, build system, license or agent framework.
+A minimal TypeScript starter for SAP CAP Node.js runtime plugins. The example adds a response header to READ requests when explicitly enabled.
 
-## Start a project
+## Start development
 
-Use GitHub's template feature once enabled, or copy the starter files selectively into an existing repository. Replace this README with the project's purpose, scope, entry points and actual setup instructions. Tailor [AGENTS.md](AGENTS.md) to the project's constraints and [CONTRIBUTING.md](CONTRIBUTING.md) to its real workflow. Review the PR template and editor/ignore defaults. Do not copy over existing project rules without reviewing them.
+Requires Node.js 24 and npm. Optionally run `mise install` first.
 
-No tooling or checks are configured in this starter. Do not claim that a project has passed verification until applicable checks exist and have run.
+```sh
+npm ci
+npm test
+npm run test:watch
+npm run ci
+```
 
-## Project knowledge conventions
+The unit tests run without CAP. The consumer test packs the compiled plugin, installs it as a dependency of a separate CAP application, and exercises its HTTP API with the plugin enabled and disabled. It uses a virtual entity and requires no database.
 
-| Location | Responsibility | Create when |
-|---|---|---|
-| README.md | Purpose, scope and getting started | Always |
-| AGENTS.md | Project-specific invariants and conditional reading pointers | Always |
-| CONTRIBUTING.md | Shared contribution, verification and integration rules | Always |
-| GLOSSARY.md | Stable domain terminology and distinctions | Shared terms need clarification |
-| docs/adr/NNNN-slug.md | Durable decision, rationale and consequences | A decision is consequential or otherwise likely to be misunderstood |
-| docs/architecture.md | Current system structure, boundaries and ownership | Useful for understanding the system |
-| ROADMAP.md | Intended outcomes, milestones and progress | Multi-step work needs durable coordination |
+## Configure in a consuming CAP project
 
-One authoritative source per concern. Link rather than repeat; use existing authoritative locations when adopting the conventions. Do not create empty optional documents.
+The starter is private to prevent accidental publication. Rename it and choose a publication policy before releasing a derived plugin.
 
-A glossary entry gives the term, precise meaning, and a useful example or contrast when necessary. Label proposed meanings as provisional until accepted; separate unresolved questions from established terminology.
+Build and create a tarball with `npm run build && npm pack`. Install the tarball in a CAP 9 project and add the following to its package.json.
 
-An ADR needs a title, status (Proposed, Accepted, Rejected or Superseded), date, context, decision, rationale and consequences. Add decision authority, alternatives, evidence and revisit conditions when material. Link superseding decisions and preserve the original status history. A proposal or implementation is not proof of approval.
+```json
+{
+  "cds": {
+    "capPluginTemplate": {
+      "enabled": true
+    }
+  }
+}
+```
 
-Architecture describes the actual system; clearly label intended changes. A roadmap describes planned outcomes, not proof of delivery. Use an existing tracker instead when it is authoritative.
+A successful READ through an HTTP adapter now carries the header `x-cap-plugin-template: enabled`. The plugin is disabled by default. Invalid values for `enabled` fail during initialization.
 
-## Verification interface
+## Structure
 
-Document the actual runnable commands in CONTRIBUTING.md. Where useful, expose native commands through a task runner (mise is optional).
+| File | Responsibility |
+| --- | --- |
+| `cds-plugin.js` | CAP auto-discovery entrypoint |
+| `src/plugin.ts` | CAP configuration access and lifecycle adapter |
+| `src/config.ts` | Pure configuration validation |
+| `test/unit/` | Unit tests independent of CAP |
+| `test/consumer/` | Real npm package consumer and CAP integration test |
 
-| Task | Meaning |
-|---|---|
-| setup | Prepare the development environment |
-| check | Fast static or structural checks; document any smoke checks |
-| test | Behavioral verification |
-| build | Produce reproducible deliverables |
-| ci | Applicable local integration gate; disclose checks only available elsewhere |
+CAP is a peer dependency. The template targets CAP 9 and Node.js 24. There is no public programmatic API. Add exports only when a plugin needs them.
 
-Implement only applicable tasks. No successful no-op checks or fictitious commands. Use native tooling and existing locked dependencies. For Python projects using uv, let uv own the project Python version and environment; mise may provide uv globally. Other project toolchains remain local decisions.
+## Derive a plugin
 
-## Adoption and evolution
+1. Create a repository from this starter and select a unique npm package name.
+2. Update the configuration key, header/example and consumer assertions for the intended plugin.
+3. Replace the fixture with a minimal consumer that proves the intended behavior. Add pure functions for independent decisions when needed.
+4. Update package metadata and the lockfile with `npm install`; run `npm run ci`.
+5. Decide license, supported versions and publishing configuration before removing `private: true`.
 
-The template is a starting snapshot, not an automatically inherited policy. Preserve existing project contracts, tool ownership and documented decisions when adopting updates. Apply changes through reviewed diffs; migrate old decision logs only when useful and preserve status and provenance. General engineering guidance and explicit workflow prompts live outside individual repositories.
-
-The template's own development record is kept on the separate `template-development` branch; do not include that branch when initializing a new project.
+See the [CAP plugin documentation](https://cap.cloud.sap/docs/node.js/cds-plugins) and [CONTRIBUTING.md](CONTRIBUTING.md).
