@@ -63,6 +63,24 @@ Add a module when a concern has its own meaningful responsibility, changes indep
 
 The template does not prescribe a directory hierarchy for every plugin type. Model extensions, build plugins and service implementations may need different CAP entry points and adapters.
 
+## Design considerations for growing plugins
+
+A plugin shares the host application's runtime, request path and service lifecycle. As its scope expands, consider the following aspects when they become relevant.
+
+| Concern | Design guidance |
+| --- | --- |
+| Lifecycle | Select the hook based on when the required model, service or request context is available. Define what initializes once and what registers per service. Prevent duplicate registration when initialization can repeat. |
+| Scope | Define which services, entities, operations and tenants the plugin affects. Prefer explicit selection and narrow defaults where appropriate. Test an excluded operation as well as an included one. |
+| Composition | Check interactions with existing handlers and other plugins, including changes to the same data, response headers or events. Limit dependence on registration order. Document and test necessary ordering constraints. |
+| State | Distinguish process, service, tenant and request lifetimes. Avoid sharing mutable request or tenant data through process-wide state. If caching is needed, define its key, scope and invalidation. |
+| Failure handling | Decide which configuration or operational failures prevent startup, reject a request or allow it to continue. Make the choice explicit and test it. Consider the consequences of continuing after a failure, especially for security or mandatory audit behavior. |
+| Consistency | Determine which effects belong to the host transaction and which occur independently. Consider duplicate delivery, retries and partial failure when interacting with external systems. |
+| Performance | Identify work repeated per request, including queries, network calls and allocations. Move safe, invariant work to initialization and measure significant overhead against the host application's baseline. |
+| Observability | Provide enough evidence to identify activation, effects and failures. Use the host's logging facilities and add metrics or tracing where useful. Avoid logging secrets or unnecessary request data. |
+| Evolution | Treat configuration, observable behavior and public exports as compatibility contracts. Align peer dependency ranges and compatibility tests with the CAP and Node.js versions supported by the plugin. Document intentional breaking changes. |
+
+For example, an audit plugin that reads tenant-specific policy must keep tenant context separate, handle an unavailable audit destination according to its consistency requirements, and verify its behavior when another handler modifies the same request. Add tests for these risks when they arise.
+
 ## Verification by boundary
 
 | Test | What it establishes |
