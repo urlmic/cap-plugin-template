@@ -1,0 +1,3 @@
+# OS-generated clutter only. Add project-specific exclusions deliberately.
+.DS_Store
+Thumbs.db
