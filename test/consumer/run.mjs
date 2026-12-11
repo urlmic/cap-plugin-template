@@ -5,10 +5,10 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const temp = mkdtempSync(join(tmpdir(), "cap-plugin-consumer-"));
-const app = join(temp, "app");
 const npm = process.env.npm_execpath;
 if (!npm) throw new Error("Run this test through npm run test:consumer");
+const temp = mkdtempSync(join(tmpdir(), "cap-plugin-consumer-"));
+const app = join(temp, "app");
 
 function run(args, cwd, env = process.env) {
   execFileSync(process.execPath, args, { cwd, env, stdio: "inherit" });
@@ -27,7 +27,8 @@ try {
   );
   manifest.dependencies["@sap/cds"] = cds.version;
   writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
-  run([npm, "install", "--ignore-scripts", "--no-audit", "--no-fund", join(temp, tarballs[0])], app);
+  const tarball = join(temp, tarballs[0]);
+  run([npm, "install", "--ignore-scripts", "--no-audit", "--no-fund", tarball], app);
 
   for (const enabled of [true, false]) {
     const installed = JSON.parse(readFileSync(manifestPath, "utf8"));

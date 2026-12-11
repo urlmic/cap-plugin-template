@@ -18,14 +18,11 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - name: Install dependencies
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            npm install --no-audit --no-fund
-            echo LOCKFILE_START
-            cat package-lock.json
-            echo LOCKFILE_END
-          fi
+          cache: npm
+      - run: npm ci
       - run: npm run ci
+      - name: Show formatting diff on failure
+        if: failure()
+        run: |
+          npm run format
+          git diff -- src test cds-plugin.js
