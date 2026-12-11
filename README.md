@@ -43,7 +43,7 @@ A successful READ through an HTTP adapter now carries the header `x-cap-plugin-t
 | `test/unit/` | Unit tests independent of CAP |
 | `test/consumer/` | Real npm package consumer and CAP integration test |
 
-CAP is a peer dependency. The template targets CAP 9 and Node.js 24. There is no public programmatic API. Add exports only when a plugin needs them.
+CAP is a peer dependency. The template targets CAP 9 and Node.js 24. CI verifies the version resolved in the lockfile; the consumer uses the same CAP version. There is no public programmatic API. Add exports only when a plugin needs them.
 
 ## Derive a plugin
 
