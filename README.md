@@ -35,6 +35,8 @@ A successful READ through an HTTP adapter now carries the header `x-cap-plugin-t
 
 ## Structure
 
+See [Architecture](docs/architecture.md) for the dependency boundaries, extension guidance and testing strategy.
+
 | File | Responsibility |
 | --- | --- |
 | `cds-plugin.js` | CAP auto-discovery entrypoint |

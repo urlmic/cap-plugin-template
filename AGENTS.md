@@ -1,6 +1,7 @@
 # Repository instructions
 
 Read [README.md](README.md) for purpose and entry points and [CONTRIBUTING.md](CONTRIBUTING.md) for verification and contribution rules.
+Read [Architecture](docs/architecture.md) when changing plugin behavior, lifecycle hooks, effects or module boundaries.
 
 - Keep CAP lifecycle, service and request handling in the adapter. Keep configuration validation and any independent decision logic executable without CAP.
 - The root `cds-plugin.js` and its package subpath are the auto-discovery contract. Changes to the entrypoint, exports, peer dependency or package contents require the consumer test.
